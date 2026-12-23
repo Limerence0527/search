@@ -6,8 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { classifyProduct } from "@/backend/matching.mjs";
 import { PCHOME, pchomeProducts, pchomeUrl } from "@/backend/pchome.mjs";
 const API = "https://price-helper-api.pages.dev/api/search";
-// 舊後端仍保留。要換回去時，把 API 改成下面這個網址後重新建置：
-// https://shopping-preview-api-0527.v25569404.chatgpt.site/api/search
+// 舊後端仍保留。要換回去時，把 API 改成 commit 1f8ab42 這一行原本的網址，再重新建置。
 type Product={id:string;title:string;price:number;image:string;url:string;platform:string;note:string;matchesQuery:boolean;seller?:string;via?:string;matchType?:string;matchNote?:string};
 type Source={name:string;status:string;count:number};
 type RawProduct=Omit<Product,"matchesQuery"|"matchType"|"matchNote">;

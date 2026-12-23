@@ -1,3 +1,3 @@
 :HL["/search/_next/static/css/7432e04f6b340060.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"2A4EYBQWWQIrFrEj7mG-N","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"w0njCfA9sVQXqbtapFDrd","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

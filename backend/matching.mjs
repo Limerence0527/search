@@ -147,7 +147,8 @@ function nameMismatch(p, title) {
 
 // 找出賣場的主商品：去掉贈品，再從「主商品＋加購品」取出最前面、已符合查詢的一段。
 function mainProduct(title, ok) {
-  const full = String(title);
+  // 「304+316不鏽鋼」是材質，不是加購品
+  const full = String(title).replace(/(\d{3})\s*[+＋]\s*(?=\d{3}\s*(?:不|鋼))/g, '$1/');
   const noGift = full.replace(/([【（(\[《])([^】）)\]》]*?)(?:附|加|再|好禮)?[贈送](?!禮|風|貨|料|】|★|品)[^】）)\]》]*(?=[】）)\]》])/g, '$1$2')
     .replace(/[（(][^）)]*(?:[+＋][^）)]*|組)[）)]/g, g => ok(g) ? g : ' ');
   const beforeGift = noGift.split(/(?:附贈|加贈|贈送|再贈|送好禮|贈(?!品|★|】)|[附含](?=副廠|收納|保護|玻璃|攜帶)|[\s,，、/+＋】)）]送(?!禮|風|貨|料))/)[0];

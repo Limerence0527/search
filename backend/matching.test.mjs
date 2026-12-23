@@ -223,3 +223,8 @@ test('容量與品牌寫法統一', () => {
   assert.match(normalizeProductText('600cc'), /600ml/);
   assert.match(normalizeProductText('藍芽'), /藍牙/);
 });
+
+test('兩種不鏽鋼材質寫成加號，不算組合賣場', () => {
+  assert.equal(classifyProduct('保溫瓶', 'MONT-BELL Alpine Thermo 經典雙層不鏽鋼登山保溫瓶0.75L/SUS304+316不鏽鋼/1134168 STNLS 原色').matchType, 'exact');
+  assert.equal(classifyProduct('保溫瓶', 'TIGER 虎牌 保溫瓶480ml(MMJ-S048+MMJ-S048) 2入組 +杯刷').matchType, 'bundle');
+});

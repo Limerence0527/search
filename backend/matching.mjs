@@ -41,9 +41,17 @@ export const normalizeProductText = remember(text => {
 const strongAccessory = /保護套|保護殼|防摔殼|手機殼|耳機殼|耳機套|耳帽|防塵貼|貼膜|保護貼|保護膜|空盒|包裝盒|收購|單耳|左耳|右耳|單邊|副廠|平替|高仿|仿製|(?:專用|原廠|吸塵器|周邊|耗材|替換)配件|耗材/;
 // 只有在查詢指定型號時才視為配件；一般品名（例如「貓砂」）的說明常會提到這些字。
 const modelAccessory = /保護[你您]的|耳塞|充電線|傳輸線|編織線|轉接頭|轉接器|掛繩|掛鉤|掛勾|收納包|收納盒|收納套|支架|充電器|充電座|充電盤|充電板|充電架|充電底座|清潔|替換|零件|維修|相容|兼容|適配|適用於|(?:^|\W)(?:case|cover|cable|charger|replacement)\b|ear\s*tips/i;
-const accessoryQuery = new RegExp([strongAccessory.source, modelAccessory.source, '充電盒|充電倉|充電艙|濾網|刷頭|鏡頭貼|背帶|錶帶'].join('|'), 'i');
+// 主機的零件與耗材：出現在「…器／…機」之後，或整個標題沒有主機名稱時，賣的是零件，例如「吸塵器 V12 濾網」。
+const partNouns = /濾網|濾芯|濾心|刷頭|吸頭|地刷|滾筒(?!洗|式)|集塵(?:筒|桶|盒|袋)|塵筒|電池(?!健康|循環|續航|壽命|效|組?版)|軟管|長管|長桿|延長管|鋁管|墊圈|密封圈|馬達(?:電機|總成|模組)|拆機|未拆修|螢幕總成|排線|主機板|後蓋|背蓋|筆尖|鼠貼|腳貼/g;
+const accessoryQuery = new RegExp([strongAccessory.source, modelAccessory.source, partNouns.source, '充電盒|充電倉|充電艙|鏡頭貼|背帶|錶帶'].join('|'), 'i');
+function sellsPart(text) {
+  const bare = text.replace(/[（(][^）)]*[）)]/g, ' ');
+  const part = [...bare.matchAll(partNouns)].pop();
+  const whole = [...bare.matchAll(/[器機](?![型種體構械能架專配零])/g)].pop();
+  return !!part && part.index > (whole?.index ?? -1);
+}
 // 品名後面緊接這些字，賣的是周邊而不是本體，例如「貓砂盆」「滑鼠墊」「保溫瓶刷」。
-const partSuffix = /^(?:專用|盆|鏟|墊|架(?!構)|套(?!組|裝|餐)|殼|蓋(?!杯)|刷|袋(?!裝)|罩(?!式)|貼|濾|座|孔|掛(?!耳|頸|脖)|收納|保護|清潔|維修|配件|零件|延長線|轉接|充電(?:盒|座|線|器|倉|底座))/;
+const partSuffix = /^(?:專用|盆|鏟|墊|架(?!構)|套(?!組|裝|餐)|殼|蓋(?!杯)|刷|袋(?!裝)|罩(?!式)|貼|濾|過濾|座|孔|掛(?!耳|頸|脖)|收納|保護|清潔|維修|配件|零件|延長線|轉接|充電(?:盒|座|線|器|倉|底座))/;
 
 // 同一種商品的不同叫法。
 const synonyms = [
@@ -140,9 +148,9 @@ function nameMismatch(p, title) {
 // 找出賣場的主商品：去掉贈品，再從「主商品＋加購品」取出最前面、已符合查詢的一段。
 function mainProduct(title, ok) {
   const full = String(title);
-  const noGift = full.replace(/[【（(\[][^】）)\]]*[贈送][^】）)\]]*[】）)\]]/g, g => /^[【（(\[]\s*(?:附|加|再|好禮)?[贈送]/.test(g) ? ' ' : g)
+  const noGift = full.replace(/([【（(\[《])([^】）)\]》]*?)(?:附|加|再|好禮)?[贈送](?!禮|風|貨|料|】|★|品)[^】）)\]》]*(?=[】）)\]》])/g, '$1$2')
     .replace(/[（(][^）)]*(?:[+＋][^）)]*|組)[）)]/g, g => ok(g) ? g : ' ');
-  const beforeGift = noGift.split(/(?:附贈|加贈|贈送|再贈|送好禮|贈(?!品|★|】))/)[0];
+  const beforeGift = noGift.split(/(?:附贈|加贈|贈送|再贈|送好禮|贈(?!品|★|】)|[附含](?=副廠|收納|保護|玻璃|攜帶)|[\s,，、/+＋】)）]送(?!禮|風|貨|料))/)[0];
   const base = [beforeGift, noGift, full].find(s => ok(s));
   if (base === undefined) return null;
   const segments = base.split(/[+＋]/);
@@ -178,7 +186,8 @@ export function classifyProduct(query, title) {
       if (modelAccessory.test(text)) return no('配件或零件', 'accessory');
       if (looksLikeFitList(p, text)) return no('多機型通用配件', 'accessory');
       // 「適用 Dyson V12」是配件；「適用 10 坪」「適用全家」是規格說明。
-      if (/適用(?!坪|於?\s*\d+\s*坪|年齡|對象|人數|全家|家庭)/.test(text)) return no('相容配件或非原商品', 'accessory');
+      if (/適(?=[a-z])|適用(?!坪|於?\s*\d+\s*坪|年齡|對象|人數|全家|家庭)/i.test(text)) return no('相容配件或非原商品', 'accessory');
+      if (sellsPart(text)) return no('零件或耗材', 'accessory');
     }
     if (p.family === 'airpods' && /充電盒|充電倉|充電艙/.test(text) && !/配備|搭配|附|含|充電盒版|藍[牙芽]耳機|無線耳機|降噪耳機/.test(text)) return no('標題未確認包含耳機本體', 'uncertain');
   }

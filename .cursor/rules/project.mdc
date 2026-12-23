@@ -19,7 +19,7 @@ alwaysApply: true
 - `app/`：`layout.tsx`、`page.tsx`、`globals.css`
 - `components/`：頁面元件；`components/ui/`：shadcn 基礎元件
 - `lib/utils.ts`：`cn()`
-- `backend/worker.mjs`：抓取公開商品資料的 API
+- `backend/worker.mjs`：抓取公開商品資料的 API；`backend/pchome.mjs` 為前後端共用；`backend/matching.mjs` 是前端用的商品比對規則
 - 根目錄的 `index.html`、`404.html`、`_next/`、`_not-found/`、`404/`、`*.txt` 是 **`npm run build` 產生的檔案**（從 `out/` 複製），**不可手動修改**
 
 ## 部署（GitHub Pages）
@@ -46,7 +46,7 @@ alwaysApply: true
 - 「tailwind.config.js、purge 設定」→ 本專案用 Tailwind v4，設定寫在 `app/globals.css` 的 `@theme`，沒有 config 檔。
 - 「檔案放在 `src/`」→ 本專案沒有 `src/`，直接用 `app/`、`components/`、`lib/`。
 - 「Builder / Repository / Factory / 依賴注入、`types/` 目錄、barrel exports」→ 專案很小，不要為此重構；型別就近定義。
-- 「撰寫單元測試（React Testing Library）」→ 目前沒有測試框架；新增前先徵求使用者同意。
+- 「撰寫單元測試（React Testing Library）」→ 後端與比對規則用 Node 內建的 `node:test`，不需安裝套件；新增其他測試框架前先徵求使用者同意。
 - 「先寫詳細虛擬碼並等待確認」→ 小改動直接做；大改動先簡述計畫即可。
 - 視覺（顏色、圓角、陰影、字重）一律依 `design.mdc`，不採用通用規則的預設風格。
 

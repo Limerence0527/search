@@ -10,21 +10,24 @@ alwaysApply: false
 - `GET /api/search?q=商品名稱&page=1`；`q` 1～100 字、`page` 1～5，否則回 400。
 - 回應格式必須與前端 `components/product-results.tsx` 的型別一致：
   `{ query, page, items: Product[], sources: { name, status: "ok" | "empty" | "unavailable", count }[], fetchedAt, disclaimer }`
-  `Product = { id, title, price, image, url, platform, note, matchesQuery, seller?, via? }`。改欄位時前後端一起改。
+  `Product = { id, title, price, image, url, platform, note, seller?, via? }`。改欄位時前後端一起改。
 - 只允許 `GET`、`OPTIONS`；CORS 只開放 `ORIGIN`（`https://limerence0527.github.io`）。
 
 ## 抓取來源
+- PChome 的網址與解析在 `backend/pchome.mjs`，前後端共用：後端讀不到 PChome 時，前端會改由瀏覽器直接讀取。
 - 每個來源各自一個 job，用 `Promise.allSettled`；單一來源失敗只標記 `unavailable`，不影響其他來源。全部失敗才回 502。
 - `fetch` 一律加 `AbortSignal.timeout(...)` 並限制回應大小。
 - momo / Yahoo 從頁面的 JSON-LD（`schemaProducts()`）取資料；PChome 用其搜尋 JSON。只收價格 > 0、幣別 TWD、有名稱與網址的商品。
-- 蝦皮：不直接抓蝦皮，而是解析飛比價格搜尋頁中收錄的蝦皮商品（`shopeeProducts()`）；連結必須是 `https://feebee.com.tw/rd/` 開頭，`via: "飛比價格"`，並在 `note`／免責聲明說明非蝦皮即時報價。缺貨（`stockout`）不收。
+- 蝦皮、iOPEN Mall、Coupang、東森等商城：不直接抓取，而是解析飛比價格搜尋頁中收錄的商品（`indexedProducts()`）；連結必須是 `https://feebee.com.tw/rd/` 開頭，`via: "飛比價格"`，並在 `note`／免責聲明說明非賣場即時報價。缺貨（`stockout`）不收。PChome、momo、Yahoo 已直接讀取時，不重複放飛比的同一家；直接讀取失敗才用飛比補上。飛比每一頁內容相同，只在 `page=1` 讀取。
 - HTML 屬性與文字先經 `decodeHtml()` 解碼。
 
 ## 商品比對
-- 每筆商品附 `matchesQuery = matchesProduct(q, title)`；前端預設「嚴格比對」只顯示 `matchesQuery === true`，使用者可切換顯示全部。
+- 規則集中在 `backend/matching.mjs`，由前端執行；後端只取資料，所以改規則後重新建置網站即可生效，不必重新部署後端。
+- 前端替每筆商品加上 `classifyProduct(q, title)` 的結果（`matchesQuery`、`matchType`、`matchNote`）；預設「嚴格比對」只顯示 `matchesQuery === true`，使用者可切換顯示全部。
+- 同義品名（保溫瓶／保溫杯）、形容詞拆字（無線＋滑鼠）、容量單位（0.48L＝480ml）與配件字尾（貓砂盆、滑鼠墊）都有各自的清單，新增詞彙加在清單裡。
 - `normalizeProductText()` 統一全半形、大小寫、中英品牌名（戴森→dyson 等）與中文數字；新增品牌別名加在這裡。
-- 除非查詢本身就是配件，否則排除配件、副廠／相容品、組合包；指定型號時（例如 AirPods Pro 2、iPhone 17 Pro）不可混入不同世代或不同變體（Pro / Max / Plus / mini / Air）。
-- 修改比對規則時，用實際商品標題舉例驗證「該留的有留、該濾的有濾」，避免誤刪正品。
+- 除非查詢本身就是配件，否則排除配件、副廠／相容品；主商品加贈品或加購品的賣場保留，並標示「組合賣場」；指定型號時（例如 AirPods Pro 2、iPhone 17 Pro）不可混入不同世代或不同變體（Pro / Max / Plus / mini / Air）。
+- 修改比對規則時，把實際商品標題加進 `backend/matching.test.mjs` 的 keep／drop，並執行 `node --test backend/*.test.mjs`，確認「該留的有留、該濾的有濾」。
 - 所有網址、圖片網址都經 `safeUrl()`（只允許 https）；文字去除 HTML 標籤並截斷長度。
 - 結果依來源交錯排列，避免單一商城佔滿版面。
 

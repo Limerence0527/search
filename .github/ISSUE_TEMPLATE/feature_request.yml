@@ -1,0 +1,22 @@
+name: 功能建議 · Feature request
+description: 建議新功能或改善 · Suggest a new feature or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解決的問題 · Problem
+      description: 你遇到什麼不方便的地方？ · What is inconvenient or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建議的做法 · Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 其他考慮過的做法 · Alternatives considered

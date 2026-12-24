@@ -1,0 +1,46 @@
+name: 問題回報 · Bug report
+description: 回報網站或商品資料的問題 · Report a problem with the site or product data
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 問題描述 · What happened?
+      description: 請描述發生了什麼，以及你原本預期的結果。 · Describe what happened and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟 · Steps to reproduce
+      placeholder: |
+        1. 開啟 https://limerence0527.github.io/search/
+        2. 搜尋「…」
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: query
+    attributes:
+      label: 搜尋的商品名稱 · Search query
+      description: 如果問題和搜尋結果有關，請填寫搜尋的關鍵字。 · If the problem is about search results, include the keyword you searched for.
+  - type: dropdown
+    id: area
+    attributes:
+      label: 範圍 · Area
+      options:
+        - 前端畫面 · Frontend UI
+        - 商品結果／比對規則 · Product results / matching rules
+        - 後端 API · Backend API
+        - 其他 · Other
+  - type: input
+    id: environment
+    attributes:
+      label: 瀏覽器與裝置 · Browser and device
+      placeholder: 例如 Chrome on Android
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截圖 · Screenshots
+      description: 請勿附上任何金鑰或個人資料。 · Do not include any keys or personal data.
